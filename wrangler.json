@@ -1,13 +1,13 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "eagles-tacos",
-  "main": "src/worker.js",
+  "main": "src/form-security-entry.js",
   "compatibility_date": "2026-07-29",
   "assets": {
     "binding": "ASSETS",
     "directory": "./public",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": true
   },
   "kv_namespaces": [
     {
@@ -19,11 +19,14 @@
     {
       "name": "EAGLES_INQUIRY_EMAIL",
       "destination_address": "theeaglestacos@gmail.com",
-      "allowed_sender_addresses": ["inquiries@eaglestacos.com"]
+      "allowed_sender_addresses": [
+        "inquiries@eaglestacos.com"
+      ]
     }
   ],
   "vars": {
-    "EAGLES_INQUIRY_TO": "theeaglestacos@gmail.com"
+    "EAGLES_INQUIRY_TO": "theeaglestacos@gmail.com",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGfDfZTF-ZCsJ6gp"
   },
   "routes": [
     {
