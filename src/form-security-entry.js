@@ -1,3 +1,4 @@
+import { screenRequest, filterStatus } from './form-spam-client.js';
 // Verification only: the original delivery handler receives the original request body.
 import original from "./worker.js";
 export * from "./worker.js";
@@ -9,10 +10,11 @@ const json = (data,status=200) => Response.json(data,{status,headers:{'Cache-Con
 export default {
   ...original,
   async fetch(request,env,context) {
+    const keywordStatus=await filterStatus(request,env); if(keywordStatus)return keywordStatus;
     const url=new URL(request.url), path=url.pathname.replace(/\/+$/,'') || '/';
     if (path === '/api/form-security' && ['GET','HEAD'].includes(request.method)) {
       const ready=Boolean(env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY);
-      const response=json({configured:ready,protected_routes:[...endpoints]},ready?200:503);
+      const response=json({configured:ready,protected_routes:[...endpoints],keyword_filter:Boolean(env.FORM_SPAM_FILTER)},ready?200:503);
       return request.method==='HEAD'?new Response(null,response):response;
     }
     if (path === '/_forms/security.js' && ['GET','HEAD'].includes(request.method)) {
@@ -32,6 +34,7 @@ export default {
         if(result.success!==true || result.hostname!==url.hostname || result.action!=='contact')return fail('Please complete the security verification and try again.');
       }catch{return fail('Security verification is temporarily unavailable. Please try again or call us.',503);}
     }
+    if (request.method==='POST' && endpoints.has(path)) { const screened=await screenRequest(request,env,"eagles-tacos"); if(screened)return screened; }
     const response=await original.fetch.call(original,request,env,context);
     if(request.method!=='GET' || response.status!==200 || !response.headers.get('Content-Type')?.includes('text/html') || /^\/(?:api|pay|owner|admin|portal|invoicing|billing|approval-pilot)(?:[/.]|$)/i.test(url.pathname))return response;
     const headers=new Headers(response.headers);headers.delete('ETag');headers.delete('Content-Length');headers.set('Cache-Control','public, max-age=0, must-revalidate');

@@ -37,5 +37,12 @@
       "pattern": "www.eaglestacos.com",
       "custom_domain": true
     }
+  ],
+  "services": [
+    {
+      "binding": "FORM_SPAM_FILTER",
+      "service": "fatmouth-media",
+      "entrypoint": "FormSpamFilter"
+    }
   ]
 }
